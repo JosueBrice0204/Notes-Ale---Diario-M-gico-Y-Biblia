@@ -36,7 +36,7 @@ jobs:
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          packages: 'platform-tools platforms;android-34 platforms;android-35 build-tools;35.0.0'
 
       - name: Instalar dependencias Capacitor
         run: npm install
@@ -48,6 +48,31 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Configurar compileSdk 35 para dependencias AndroidX recientes
+        run: |
+          node -e '
+            const fs = require("fs");
+            const varsPath = "android/variables.gradle";
+            let vars = fs.readFileSync(varsPath, "utf8");
+            vars = vars.replace(/compileSdkVersion\s*=\s*\d+/g, "compileSdkVersion = 35");
+            fs.writeFileSync(varsPath, vars, "utf8");
+
+            const appGradle = "android/app/build.gradle";
+            if (fs.existsSync(appGradle)) {
+              let ag = fs.readFileSync(appGradle, "utf8");
+              ag = ag.replace(/compileSdk(Version)?\s*=?\s*34/g, "compileSdk 35");
+              fs.writeFileSync(appGradle, ag, "utf8");
+            }
+
+            const propsPath = "android/gradle.properties";
+            let props = fs.existsSync(propsPath) ? fs.readFileSync(propsPath, "utf8") : "";
+            if (!props.includes("android.suppressUnsupportedCompileSdk")) {
+              props += "\nandroid.suppressUnsupportedCompileSdk=35\n";
+              fs.writeFileSync(propsPath, props, "utf8");
+            }
+            console.log("variables.gradle:\n" + fs.readFileSync(varsPath, "utf8"));
+          '
 
       - name: Configurar permisos de alarma y notificaciones Android
         run: |
@@ -81,12 +106,13 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -Pandroid.suppressUnsupportedCompileSdk=35
 
-      - name: Preparar sitio web + notes-ale.apk para GitHub Pages
+      - name: Preparar sitio web + notes-ale.apk + bundle.zip para GitHub Pages
         run: |
           mkdir -p dist-pages
           cp -r www/* dist-pages/
+          python3 -c "import shutil; shutil.make_archive('dist-pages/bundle', 'zip', 'www')"
           cp android/app/build/outputs/apk/debug/app-debug.apk dist-pages/notes-ale.apk
 
       - name: Subir APK como Artifact descargable
