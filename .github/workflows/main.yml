@@ -1,0 +1,105 @@
+name: Compilar APK y Publicar Notes Ale
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-and-apk"
+  cancel-in-progress: true
+
+jobs:
+  build-apk-and-pages:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java 17 (JDK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Instalar dependencias Capacitor
+        run: npm install
+
+      - name: Preparar carpeta web www/
+        run: npm run prepare:www
+
+      - name: Crear proyecto Android y sincronizar
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Configurar permisos de alarma y notificaciones Android
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let s = fs.readFileSync(p, "utf8");
+            const perms = [
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.SCHEDULE_EXACT_ALARM",
+              "android.permission.USE_EXACT_ALARM",
+              "android.permission.WAKE_LOCK",
+              "android.permission.RECEIVE_BOOT_COMPLETED"
+            ].map(n => `    <uses-permission android:name="${n}" />`).join("\n");
+            if (!s.includes("POST_NOTIFICATIONS")) {
+              s = s.replace("<application", perms + "\n    <application");
+              fs.writeFileSync(p, s, "utf8");
+            }
+          '
+
+      - name: Copiar icono de la app a Android
+        run: |
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p android/app/src/main/res/$d
+            cp assets/icons/icon-512.png android/app/src/main/res/$d/ic_launcher.png
+            cp assets/icons/icon-512.png android/app/src/main/res/$d/ic_launcher_round.png
+            cp assets/icons/icon-512.png android/app/src/main/res/$d/ic_launcher_foreground.png
+          done
+
+      - name: Compilar APK Android (Debug)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Preparar sitio web + notes-ale.apk para GitHub Pages
+        run: |
+          mkdir -p dist-pages
+          cp -r www/* dist-pages/
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-pages/notes-ale.apk
+
+      - name: Subir APK como Artifact descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: notes-ale-apk
+          path: dist-pages/notes-ale.apk
+
+      - name: Publicar en GitHub Pages (App Web + Descarga APK)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+      - name: Desplegar GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
