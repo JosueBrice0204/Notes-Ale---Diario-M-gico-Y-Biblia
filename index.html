@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes Ale — Diario Mágico &amp; Biblia</title>
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <meta name="theme-color" content="#c2185b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/bible-floral.css?v=8" />
+</head>
+<body class="theme-hogwarts">
+  <!-- Partículas mágicas de fondo -->
+  <div class="magic-stars" aria-hidden="true"></div>
+
+  <!-- Contenedor principal (puede alternar entre Escritorio y Vista Teléfono) -->
+  <div id="app-shell" class="app-shell">
+    <!-- Barra lateral de navegación (Escritorio) / Barra inferior (Móvil) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-crest" id="sidebar-house-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="crest-svg">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <path d="M24 7 L28 19 L40 24 L28 29 L24 41 L20 29 L8 24 L20 19 Z" fill="currentColor" opacity="0.9"/>
+            <circle cx="24" cy="24" r="4" fill="#1a1025"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Notes Ale</h1>
+          <span id="brand-subtitle">Edición Hogwarts</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Secciones principales">
+        <button class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">Inicio</span>
+        </button>
+        <button class="nav-item" data-section="diary">
+          <span class="nav-icon">✒️</span>
+          <span class="nav-label">Diario</span>
+        </button>
+        <button class="nav-item" data-section="alarms">
+          <span class="nav-icon">🦉</span>
+          <span class="nav-label">Alarmas</span>
+          <span class="nav-badge hidden" id="nav-alarm-badge">0</span>
+        </button>
+        <button class="nav-item" data-section="calendar">
+          <span class="nav-icon">🗓️</span>
+          <span class="nav-label">Calendario</span>
+        </button>
+        <button class="nav-item" data-section="tasks">
+          <span class="nav-icon">📜</span>
+          <span class="nav-label">Tareas</span>
+          <span class="nav-badge hidden" id="nav-task-badge">0</span>
+        </button>
+        <button class="nav-item" data-section="gallery">
+          <span class="nav-icon">📸</span>
+          <span class="nav-label">Galería</span>
+        </button>
+        <button class="nav-item nav-item-bible" data-section="bible">
+          <span class="nav-icon">🌸</span>
+          <span class="nav-label">Biblia RVR60</span>
+        </button>
+        <button class="nav-item" data-section="hp-books">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">Libros HP</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="descargar.html" id="btn-download-page" class="btn-outline-magic" style="text-align:center; text-decoration:none;">
+          📲 Descargar App (.apk)
+        </a>
+        <button id="btn-open-tutorial" class="btn-outline-magic" title="Ver guía interactiva con los personajes">
+          🎓 <span>Ver Tutorial</span>
+        </button>
+        <button id="btn-toggle-phone" class="btn-outline-magic" title="Alternar vista previa de teléfono">
+          📱 <span id="phone-mode-label">Vista Teléfono</span>
+        </button>
+        <button id="btn-edit-profile" class="btn-ghost-magic" title="Personalizar tu nombre">
+          ✨ Perfil: <strong id="profile-name-badge">Ale</strong>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área de contenido -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-menu" class="icon-btn mobile-only" aria-label="Abrir menú">☰</button>
+          <div id="topbar-house-crest" class="topbar-house-crest hidden" title="Casa Ravenclaw"></div>
+          <div>
+            <h2 id="topbar-title">Inicio Mágico</h2>
+            <p id="topbar-subtitle" class="topbar-date"></p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="live-clock" id="live-clock">00:00</div>
+          <button id="btn-theme-mode" class="btn-chip" title="Cambiar entre modo oscuro y modo claro">
+            <span id="theme-mode-icon">☀️</span> <span id="theme-mode-text">Modo Claro</span>
+          </button>
+          <button id="btn-notif-perm" class="btn-chip" title="Activar notificaciones del navegador">
+            🔔 <span id="notif-status-text">Avisos</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner de Personaje Icónico por Sección -->
+      <section id="character-banner" class="character-banner"></section>
+
+      <!-- Vista principal dinámica -->
+      <main id="main-view" class="main-view"></main>
+
+      <!-- Aparición aleatoria de personaje realista -->
+      <section id="random-cameo-slot" class="random-cameo-slot"></section>
+    </div>
+  </div>
+
+  <!-- Modal de Alarma Sonando -->
+  <div id="alarm-ring-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card alarm-ring-card">
+      <div class="alarm-ring-anim">🦉🔔✨</div>
+      <h3 id="ring-title">¡Alarma de Notes Ale!</h3>
+      <p id="ring-time" class="ring-time-display">08:00</p>
+      <p id="ring-desc" class="ring-desc"></p>
+      <p id="ring-elapsed" class="muted" style="font-size:0.84rem; margin-top:8px;">🔊 Sonando fuerte... (00:00 / 01:05)</p>
+      <p style="font-weight:700; margin-top:12px; color:var(--accent-gold);">¿Cumpliste con esta actividad / horario?</p>
+      <div class="modal-actions" style="flex-wrap:wrap; justify-content:center;">
+        <button id="btn-complete-alarm" class="btn-primary">✅ Sí, la cumplí</button>
+        <button id="btn-snooze-alarm" class="btn-secondary">⏰ Posponer 5 min</button>
+        <button id="btn-stop-alarm" class="btn-outline-magic">❌ Aún no / Detener</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Genérico (para perfil, detalles de foto, etc.) -->
+  <div id="app-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="app-modal-content"></div>
+  </div>
+
+  <!-- Modal Tutorial de Bienvenida (Primera Vez) -->
+  <div id="tutorial-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card tutorial-modal-card" id="tutorial-modal-content"></div>
+  </div>
+
+  <!-- Contenedor de Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts modulares -->
+  <script src="js/db.js?v=10"></script>
+  <script src="js/audio.js?v=9"></script>
+  <script src="js/notifications.js?v=9"></script>
+  <script src="js/characters.js?v=9"></script>
+  <script src="js/data/bible-data.js?v=9"></script>
+  <script src="js/data/bible-rvr60.js?v=9"></script>
+  <script src="js/data/hp-books.js?v=9"></script>
+  <script src="js/modules/dashboard.js?v=10"></script>
+  <script src="js/modules/diary.js?v=9"></script>
+  <script src="js/modules/alarms.js?v=10"></script>
+  <script src="js/modules/calendar.js?v=9"></script>
+  <script src="js/modules/tasks.js?v=9"></script>
+  <script src="js/modules/gallery.js?v=9"></script>
+  <script src="js/modules/bible.js?v=9"></script>
+  <script src="js/modules/hp-library.js?v=9"></script>
+  <script src="js/modules/tutorial.js?v=9"></script>
+  <script src="js/app.js?v=10"></script>
+</body>
+</html>

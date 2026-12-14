@@ -1,0 +1,14 @@
+# Dependencias y compilaciones locales
+node_modules/
+www/
+android/
+dist-pages/
+*.apk
+
+# PDFs fuente originales (los libros ya están extraídos en js/data/books/*.js)
+Libros de Harry Potter/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
