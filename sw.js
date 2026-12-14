@@ -2,7 +2,7 @@
    Notes Ale — Service Worker (PWA Instalable y Offline en Teléfono)
    ========================================================================== */
 
-const CACHE_NAME = 'notes-ale-cache-v1';
+const CACHE_NAME = 'notes-ale-cache-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,12 +11,14 @@ const CORE_ASSETS = [
   './css/styles.css',
   './css/bible-floral.css',
   './js/db.js',
+  './js/pin.js',
   './js/audio.js',
   './js/notifications.js',
   './js/characters.js',
   './js/data/bible-data.js',
   './js/data/bible-rvr60.js',
   './js/data/hp-books.js',
+  './js/data/josue-photos.js',
   './js/modules/dashboard.js',
   './js/modules/diary.js',
   './js/modules/alarms.js',
@@ -25,7 +27,9 @@ const CORE_ASSETS = [
   './js/modules/gallery.js',
   './js/modules/bible.js',
   './js/modules/hp-library.js',
+  './js/modules/josue.js',
   './js/modules/tutorial.js',
+  './js/updater.js',
   './js/app.js'
 ];
 
@@ -49,6 +53,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('version.json') || url.pathname.endsWith('bundle.zip')) return;
 
   // Network-first para que siempre muestre los últimos cambios y funcione offline si no hay red
   event.respondWith(

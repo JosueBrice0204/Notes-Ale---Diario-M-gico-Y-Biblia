@@ -11,7 +11,8 @@
     tasks: 'Tareas Diarias',
     gallery: 'Galería de Recuerdos',
     bible: 'Biblia Reina Valera 1960',
-    'hp-books': 'Biblioteca de Harry Potter'
+    'hp-books': 'Biblioteca de Harry Potter',
+    josue: 'Nota Especial de Josué'
   };
 
   let currentSection = 'dashboard';
@@ -159,6 +160,8 @@
         await AleBible.render(mainView, this);
       } else if (sectionId === 'hp-books') {
         await AleHPLibrary.render(mainView, this);
+      } else if (sectionId === 'josue') {
+        AleJosue.render(mainView, this);
       }
 
       // Renderizar aparición aleatoria de otro personaje realista en la sección
@@ -340,10 +343,36 @@
       themeBtn.addEventListener('click', () => app.toggleThemeMode());
     }
 
+    const closeMobileDrawer = () => {
+      const sb = document.getElementById('sidebar');
+      if (sb) sb.classList.remove('open');
+    };
+
     // Botón Ver Tutorial (incluye Sombrero Seleccionador)
     const tutBtn = document.getElementById('btn-open-tutorial');
     if (tutBtn) {
-      tutBtn.addEventListener('click', () => AleTutorial.start(app, -1));
+      tutBtn.addEventListener('click', () => {
+        closeMobileDrawer();
+        AleTutorial.start(app, -1);
+      });
+    }
+
+    // Botón Buscar Actualizaciones
+    const updBtn = document.getElementById('btn-check-updates');
+    if (updBtn) {
+      updBtn.addEventListener('click', () => {
+        closeMobileDrawer();
+        AleUpdater.checkForUpdates(app, true);
+      });
+    }
+
+    // Botón Cambiar PIN / Bloquear
+    const pinBtn = document.getElementById('btn-change-pin');
+    if (pinBtn) {
+      pinBtn.addEventListener('click', () => {
+        closeMobileDrawer();
+        AlePin.openChangePinModal(app);
+      });
     }
 
     // Permiso de notificaciones
@@ -418,9 +447,12 @@
   });
   AleNotifications.syncAllSchedules(app.state);
 
-  if (!app.state.profile.tutorialDone) {
-    setTimeout(() => AleTutorial.start(app, -1), 250);
-  }
+  AlePin.init(() => {
+    AleUpdater.init(app);
+    if (!app.state.profile.tutorialDone) {
+      setTimeout(() => AleTutorial.start(app, -1), 250);
+    }
+  });
 
   setInterval(updateClock, 1000);
   setInterval(() => {

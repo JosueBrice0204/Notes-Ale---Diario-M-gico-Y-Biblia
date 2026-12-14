@@ -16,6 +16,9 @@
     "StatusBar": {
       "style": "DARK",
       "backgroundColor": "#270e2e"
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false
     }
   }
 }

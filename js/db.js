@@ -147,7 +147,10 @@ const AleDB = (() => {
   function openIDB() {
     if (idbPromise) return idbPromise;
     idbPromise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('IndexedDB timeout')), 2000);
+      const timer = setTimeout(() => {
+        idbPromise = null;
+        reject(new Error('IndexedDB timeout'));
+      }, 2000);
       const req = indexedDB.open(IDB_NAME, IDB_VERSION);
       req.onupgradeneeded = (ev) => {
         const db = ev.target.result;

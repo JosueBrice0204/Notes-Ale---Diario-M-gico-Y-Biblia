@@ -71,9 +71,11 @@ html, body {
   position: relative;
   z-index: 1;
   display: flex;
+  width: 100%;
   min-height: 100vh;
   max-width: 1520px;
   margin: 0 auto;
+  overflow-x: hidden;
 }
 
 /* Modo Vista Teléfono en PC */
@@ -140,8 +142,19 @@ body.phone-preview-active .grid-2,
 body.phone-preview-active .grid-3,
 body.phone-preview-active .diary-layout,
 body.phone-preview-active .calendar-layout,
-body.phone-preview-active .bible-layout {
-  grid-template-columns: 1fr !important;
+body.phone-preview-active .bible-layout,
+body.phone-preview-active .hp-reader-layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body.phone-preview-active .topbar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+body.phone-preview-active .topbar-left h2 {
+  font-size: 1.25rem;
 }
 
 body.phone-preview-active .character-banner {
@@ -297,22 +310,29 @@ body.phone-preview-active .phone-exit-fab {
 
 .workspace {
   flex: 1;
+  width: 100%;
+  max-width: 100%;
   padding: 24px 30px 40px;
   min-width: 0;
+  overflow-x: hidden;
 }
 
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
   margin-bottom: 20px;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .topbar-left h2 {
@@ -320,6 +340,7 @@ body.phone-preview-active .phone-exit-fab {
   font-size: 1.65rem;
   color: var(--accent-gold);
   letter-spacing: 0.4px;
+  overflow-wrap: break-word;
 }
 
 .topbar-date {
@@ -331,7 +352,8 @@ body.phone-preview-active .phone-exit-fab {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .live-clock {
@@ -444,6 +466,16 @@ body.phone-preview-active .phone-exit-fab {
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--shadow-magic);
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.hp-reader-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
 .card-header {
@@ -1193,11 +1225,11 @@ button {
    ========================================================================== */
 
 @media (max-width: 960px) {
-  .grid-2, .grid-3, .diary-layout, .calendar-layout {
-    grid-template-columns: 1fr;
+  .grid-2, .grid-3, .diary-layout, .calendar-layout, .bible-layout, .hp-reader-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   .stat-strip {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1206,6 +1238,7 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
   .sidebar {
     position: fixed;
@@ -1218,11 +1251,78 @@ button {
     left: 0;
   }
   .workspace {
-    padding: 16px 14px 36px;
+    padding: 12px 12px 32px;
+  }
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .topbar-left {
+    gap: 8px;
+  }
+  .topbar-left h2 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+  .topbar-date {
+    font-size: 0.8rem;
+  }
+  .topbar-house-crest {
+    padding: 3px 9px 3px 6px;
+    gap: 5px;
+  }
+  .topbar-house-crest svg {
+    width: 22px;
+    height: 25px;
+  }
+  .topbar-house-crest span {
+    font-size: 0.74rem;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 7px;
+  }
+  .live-clock, .btn-chip {
+    font-size: 0.8rem;
+    padding: 6px 10px;
   }
   .character-banner {
     flex-direction: column;
     text-align: center;
+    padding: 14px;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card {
+    padding: 15px 14px;
+    border-radius: 16px;
+  }
+  .form-row > * {
+    min-width: 0;
+    flex: 1 1 130px;
+  }
+  .alarm-item, .task-item {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .cal-weekdays, .cal-days-grid {
+    gap: 4px;
+  }
+  .cal-day {
+    min-height: 46px;
+    padding: 4px;
+  }
+  .hp-reader-page {
+    padding: 16px 14px;
+    font-size: 1.05rem;
+    overflow-wrap: break-word;
+  }
+  .modal-card, .tutorial-modal-card {
+    padding: 18px 14px;
+    max-height: 90vh;
   }
 }
 
@@ -1277,6 +1377,24 @@ body.theme-hogwarts.mode-light .character-quote {
 
 body.theme-hogwarts.mode-light .stat-box {
   background: linear-gradient(145deg, #ffffff, #fff0f6);
+}
+
+body.theme-hogwarts.mode-light .card {
+  background: #ffffff;
+  color: #4a152b;
+  border-color: rgba(236, 64, 122, 0.32);
+}
+
+body.theme-hogwarts.mode-light .modal-card {
+  background: #ffffff;
+  color: #4a152b;
+}
+
+body.theme-hogwarts.mode-light .live-clock,
+body.theme-hogwarts.mode-light .btn-chip,
+body.theme-hogwarts.mode-light .icon-btn {
+  background: #ffffff;
+  color: #c2185b;
 }
 
 body.theme-hogwarts.mode-light .input,
@@ -1672,4 +1790,286 @@ body.mode-light .sorting-speech {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   Pantalla de Bloqueo por PIN Local del Dispositivo
+   ========================================================================== */
+
+.pin-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at top right, rgba(244, 143, 177, 0.25), transparent 55%),
+    radial-gradient(circle at bottom left, rgba(156, 39, 91, 0.32), transparent 55%),
+    rgba(19, 8, 22, 0.96);
+  backdrop-filter: blur(12px);
+}
+
+.pin-lock-overlay.hidden {
+  display: none !important;
+}
+
+body.mode-light .pin-lock-overlay {
+  background:
+    radial-gradient(circle at top right, rgba(244, 143, 177, 0.35), transparent 55%),
+    radial-gradient(circle at bottom left, rgba(255, 214, 231, 0.75), transparent 60%),
+    rgba(255, 245, 249, 0.97);
+}
+
+.pin-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 22px 22px;
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(46, 20, 48, 0.95), rgba(26, 12, 32, 0.98));
+  border: 1.5px solid rgba(244, 143, 177, 0.45);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(248, 187, 208, 0.12);
+}
+
+body.mode-light .pin-card {
+  background: linear-gradient(160deg, #ffffff, #fff2f7);
+  border-color: rgba(216, 27, 96, 0.28);
+  box-shadow: 0 18px 42px rgba(136, 14, 79, 0.16);
+}
+
+.pin-app-icon {
+  font-size: 2.3rem;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.pin-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  margin: 0 0 6px;
+}
+
+body.mode-light .pin-title {
+  color: #880e4f;
+}
+
+.pin-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0 0 18px;
+  line-height: 1.4;
+}
+
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  min-height: 22px;
+  margin-bottom: 10px;
+}
+
+.pin-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 143, 177, 0.65);
+  background: transparent;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.pin-dot.filled {
+  background: #f48fb1;
+  border-color: #f8bbd0;
+  transform: scale(1.12);
+  box-shadow: 0 0 10px rgba(244, 143, 177, 0.65);
+}
+
+body.mode-light .pin-dot {
+  border-color: rgba(194, 24, 91, 0.45);
+}
+
+body.mode-light .pin-dot.filled {
+  background: #d81b60;
+  border-color: #ad1457;
+  box-shadow: 0 0 8px rgba(216, 27, 96, 0.35);
+}
+
+.pin-error-msg {
+  min-height: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ff8a9e;
+  margin-bottom: 12px;
+}
+
+body.mode-light .pin-error-msg {
+  color: #c62828;
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pin-key {
+  height: 54px;
+  border-radius: 14px;
+  border: 1px solid rgba(244, 143, 177, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.pin-key:hover,
+.pin-key:focus-visible {
+  background: rgba(244, 143, 177, 0.22);
+  border-color: rgba(244, 143, 177, 0.65);
+  outline: none;
+}
+
+.pin-key:active {
+  transform: scale(0.95);
+}
+
+.pin-key-fn {
+  font-size: 1.05rem;
+  background: rgba(244, 143, 177, 0.1);
+}
+
+.pin-key-ok {
+  background: linear-gradient(135deg, #ec407a, #ad1457);
+  border-color: #f48fb1;
+  color: #ffffff;
+}
+
+.pin-key-ok:hover,
+.pin-key-ok:focus-visible {
+  background: linear-gradient(135deg, #f06292, #c2185b);
+}
+
+body.mode-light .pin-key {
+  background: #fff8fb;
+  border-color: rgba(216, 27, 96, 0.22);
+  color: #4a152b;
+}
+
+body.mode-light .pin-key:hover,
+body.mode-light .pin-key:focus-visible {
+  background: #ffe0ec;
+}
+
+body.mode-light .pin-key-ok {
+  background: linear-gradient(135deg, #ec407a, #c2185b);
+  color: #ffffff;
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.pin-shake {
+  animation: pinShake 0.36s ease;
+}
+
+/* ==========================================================================
+   Sección Josué — Nota Especial y Galería Alejandra y Yo
+   ========================================================================== */
+
+.josue-letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: var(--text-main);
+}
+
+.josue-letter-body p {
+  margin: 0;
+}
+
+.josue-verses-box {
+  margin: 6px 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(244, 143, 177, 0.42);
+  background: linear-gradient(145deg, rgba(244, 143, 177, 0.12), rgba(156, 39, 91, 0.14));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+body.mode-light .josue-verses-box {
+  background: linear-gradient(145deg, #fff4f8, #ffe8f1);
+  border-color: rgba(216, 27, 96, 0.28);
+}
+
+.josue-verse-item {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.josue-verse-item em {
+  display: inline-block;
+  margin-top: 4px;
+  font-style: italic;
+  color: var(--text-soft, var(--text-main));
+}
+
+.josue-pd {
+  padding-top: 10px;
+  border-top: 1px dashed rgba(244, 143, 177, 0.38);
+  font-size: 0.96rem;
+}
+
+.josue-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.josue-photo-card {
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 1 / 1;
+}
+
+.josue-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .pin-card {
+    padding: 22px 16px 18px;
+  }
+  .pin-key {
+    height: 48px;
+  }
+  .josue-verses-box {
+    padding: 14px 12px;
+  }
+  .josue-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
 

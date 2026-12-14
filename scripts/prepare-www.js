@@ -8,6 +8,7 @@ const FILES_TO_COPY = [
   'index.html',
   'descargar.html',
   'manifest.json',
+  'version.json',
   'sw.js'
 ];
 

@@ -165,7 +165,7 @@ const AleHPLibrary = (() => {
         </div>
       </div>
 
-      <div class="grid-2" style="grid-template-columns: 310px 1fr; align-items:start;">
+      <div class="hp-reader-layout">
         <!-- Panel izquierdo: Índice y Notas -->
         <div style="display:flex; flex-direction:column; gap:16px;">
           <div class="card">
@@ -195,7 +195,7 @@ const AleHPLibrary = (() => {
         <div class="hp-reader-page ${darkReader ? 'dark-reader' : ''}" style="font-size:${fontSize}rem;">
           ${readerMode === 'cover' ? `
             <div style="text-align:center; max-width:520px; margin:10px auto;">
-              <div class="hp-book-cover" style="background:${book.color}; color:#fff; width:220px; height:300px; margin:0 auto 20px; text-align:left;">
+              <div class="hp-book-cover" style="background:${book.color}; color:#fff; width:min(220px, 100%); height:280px; margin:0 auto 20px; text-align:left;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span class="hp-book-num">${book.number}</span>
                   <span style="font-size:1.7rem;">${book.emblem}</span>

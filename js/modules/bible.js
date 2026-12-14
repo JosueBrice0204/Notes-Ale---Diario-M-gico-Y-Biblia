@@ -140,42 +140,57 @@ const AleBible = (() => {
       if (bookSearch.trim() && !b.name.toLowerCase().includes(bookSearch.toLowerCase())) return false;
       return true;
     });
+    const isNarrow = window.innerWidth <= 960;
 
     subEl.innerHTML = `
       <div class="bible-layout">
-        <!-- Selector de Libros y Capítulos -->
-        <div class="card">
-          <h3 class="card-title" style="margin-bottom:10px;">🌺 Libros (66)</h3>
-          <div class="pill-tabs" style="margin-bottom:10px;">
-            <button class="pill-tab ${testamentFilter === 'ALL' ? 'active' : ''}" data-tf="ALL">Todos</button>
-            <button class="pill-tab ${testamentFilter === 'AT' ? 'active' : ''}" data-tf="AT">A.T.</button>
-            <button class="pill-tab ${testamentFilter === 'NT' ? 'active' : ''}" data-tf="NT">N.T.</button>
-          </div>
-          <div class="form-group">
-            <input type="search" id="bib-book-filter" class="input" placeholder="Filtrar libro..." value="${app.escapeHtml(bookSearch)}" />
-          </div>
-          <div class="bible-book-list">
-            ${filteredBooks.map(b => `
-              <button class="bible-book-btn ${b.id === currentBook.id ? 'active' : ''}" data-bid="${b.id}">
-                <span>${b.name}</span>
-                <span style="font-size:0.75rem; opacity:0.8;">${b.ch} cap.</span>
-              </button>
-            `).join('')}
-          </div>
+        <!-- Selector de Libros y Capítulos (desplegable en móvil para llegar directo a los versículos) -->
+        <details class="card" ${isNarrow ? '' : 'open'}>
+          <summary class="card-title" style="cursor:pointer; list-style:none; justify-content:space-between;">
+            <span>🌺 Explorar 66 Libros y Capítulos</span>
+            <span style="font-size:0.82rem;">(${currentBook.name} ${chapter}) ▾</span>
+          </summary>
+          <div style="margin-top:12px;">
+            <div class="pill-tabs" style="margin-bottom:10px;">
+              <button class="pill-tab ${testamentFilter === 'ALL' ? 'active' : ''}" data-tf="ALL">Todos</button>
+              <button class="pill-tab ${testamentFilter === 'AT' ? 'active' : ''}" data-tf="AT">A.T.</button>
+              <button class="pill-tab ${testamentFilter === 'NT' ? 'active' : ''}" data-tf="NT">N.T.</button>
+            </div>
+            <div class="form-group">
+              <input type="search" id="bib-book-filter" class="input" placeholder="Filtrar libro..." value="${app.escapeHtml(bookSearch)}" />
+            </div>
+            <div class="bible-book-list">
+              ${filteredBooks.map(b => `
+                <button class="bible-book-btn ${b.id === currentBook.id ? 'active' : ''}" data-bid="${b.id}">
+                  <span>${b.name}</span>
+                  <span style="font-size:0.75rem; opacity:0.8;">${b.ch} cap.</span>
+                </button>
+              `).join('')}
+            </div>
 
-          <h4 class="card-title" style="margin-top:16px; margin-bottom:6px; font-size:0.95rem;">Capítulos de ${currentBook.name}</h4>
-          <div class="chapter-grid">
-            ${Array.from({ length: currentBook.ch }, (_, i) => i + 1).map(c => `
-              <button class="chapter-btn ${c === chapter ? 'active' : ''}" data-ch="${c}">${c}</button>
-            `).join('')}
+            <h4 class="card-title" style="margin-top:16px; margin-bottom:6px; font-size:0.95rem;">Capítulos de ${currentBook.name}</h4>
+            <div class="chapter-grid">
+              ${Array.from({ length: currentBook.ch }, (_, i) => i + 1).map(c => `
+                <button class="chapter-btn ${c === chapter ? 'active' : ''}" data-ch="${c}">${c}</button>
+              `).join('')}
+            </div>
           </div>
-        </div>
+        </details>
 
-        <!-- Lector de Capítulo con Subrayado y Notas -->
+        <!-- Lector de Capítulo con Selector Rápido, Subrayado y Notas -->
         <div class="bible-chapter-reader">
+          <div class="bible-quick-pick">
+            <select id="bib-quick-book" class="select" aria-label="Elegir libro de la Biblia">
+              ${AleBibleData.BOOKS.map(b => `<option value="${b.id}" ${b.id === currentBook.id ? 'selected' : ''}>${b.name}</option>`).join('')}
+            </select>
+            <select id="bib-quick-ch" class="select" aria-label="Elegir capítulo">
+              ${Array.from({ length: currentBook.ch }, (_, i) => i + 1).map(c => `<option value="${c}" ${c === chapter ? 'selected' : ''}>Cap. ${c}</option>`).join('')}
+            </select>
+          </div>
+
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
-              <h3 class="card-title" style="font-size:1.35rem;">🌸 ${currentBook.name} ${chapter} <span class="bible-ref-accent" style="font-size:0.8rem;">(RVR 1960)</span></h3>
+              <h3 class="card-title" style="font-size:1.3rem;">🌸 ${currentBook.name} ${chapter} <span class="bible-ref-accent" style="font-size:0.8rem;">(RVR 1960)</span></h3>
               <p class="muted" style="font-size:0.82rem;">Toca cualquier versículo para subrayar o escribir una nota personal.</p>
             </div>
             <div style="display:flex; gap:6px;">
@@ -204,6 +219,19 @@ const AleBible = (() => {
         </div>
       </div>
     `;
+
+    subEl.querySelector('#bib-quick-book').addEventListener('change', (e) => {
+      bibleState.lastBook = Number(e.target.value);
+      bibleState.lastChapter = 1;
+      app.persist();
+      render(rootContainer, app);
+    });
+
+    subEl.querySelector('#bib-quick-ch').addEventListener('change', (e) => {
+      bibleState.lastChapter = Number(e.target.value);
+      app.persist();
+      render(rootContainer, app);
+    });
 
     subEl.querySelectorAll('[data-tf]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -603,7 +631,7 @@ const AleBible = (() => {
       <div class="card">
         <div class="card-header" style="flex-wrap:wrap;">
           <h3 class="card-title">📝 Mis Notas Versículo por Versículo (${filtered.length})</h3>
-          <input type="search" id="bib-notes-q" class="input" style="width:240px;" placeholder="Buscar en mis notas..." value="${app.escapeHtml(notesSearch)}" />
+          <input type="search" id="bib-notes-q" class="input" style="width:100%; max-width:240px;" placeholder="Buscar en mis notas..." value="${app.escapeHtml(notesSearch)}" />
         </div>
 
         ${filtered.length === 0 ? '<p class="muted">No hay notas que coincidan todavía. Toca cualquier versículo al leer la Biblia para escribir una nota.</p>' : filtered.map(([key, n]) => `

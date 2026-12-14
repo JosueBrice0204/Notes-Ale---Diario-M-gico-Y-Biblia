@@ -183,9 +183,29 @@ body.theme-bible-floral .modal-card {
 
 .bible-layout {
   display: grid;
-  grid-template-columns: 310px 1fr;
+  grid-template-columns: 310px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+  max-width: 100%;
+}
+
+.bible-floral-hero,
+.bible-chapter-reader {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.bible-quick-pick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.bible-quick-pick select {
+  flex: 1 1 130px;
+  min-width: 0;
 }
 
 .bible-book-list {
@@ -550,3 +570,45 @@ body.theme-bible-floral.mode-light .hl-miel    { background-color: #fff3c4 !impo
 body.theme-bible-floral.mode-light .hl-menta   { background-color: #dcf7ea !important; border-color: #80cbc4 !important; }
 body.theme-bible-floral.mode-light .hl-durazno { background-color: #ffe3d3 !important; border-color: #ffab91 !important; }
 body.theme-bible-floral.mode-light .hl-cielo   { background-color: #dff2ff !important; border-color: #81d4fa !important; }
+
+/* Responsive Móvil para la Biblia */
+@media (max-width: 960px) {
+  .bible-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .bible-floral-hero {
+    padding: 16px 14px;
+  }
+  .bible-daily-verse-text {
+    font-size: 1.12rem;
+  }
+  .bible-chapter-reader {
+    padding: 16px 14px;
+  }
+  .bible-book-list {
+    max-height: 220px;
+  }
+  .chapter-grid {
+    max-height: 155px;
+    overflow-y: auto;
+  }
+  .chapter-btn {
+    min-width: 34px;
+    height: 34px;
+    font-size: 0.84rem;
+  }
+  .verse-row {
+    padding: 8px 9px;
+    gap: 8px;
+  }
+  .verse-body {
+    font-size: 1.06rem;
+  }
+  .bible-note-card {
+    flex-direction: column;
+  }
+}

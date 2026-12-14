@@ -83,7 +83,12 @@ const AleGallery = (() => {
   }
 
   async function render(container, app) {
-    const photos = await AleDB.idbGetAll('photos');
+    let photos = [];
+    try {
+      photos = await AleDB.idbGetAll('photos');
+    } catch (e) {
+      console.warn('No se pudieron cargar fotos de IndexedDB:', e);
+    }
     photos.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
     const albums = app.state.galleryAlbums || ['Momentos', 'Personas', 'Otros'];
@@ -160,7 +165,7 @@ const AleGallery = (() => {
         <div class="card-header" style="flex-wrap:wrap;">
           <h3 class="card-title">🖼️ Mi Galería (${filtered.length} fotos)</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="search" id="gal-search" class="input" style="width:210px;" placeholder="Buscar persona o título..." value="${app.escapeHtml(searchPeople)}" />
+            <input type="search" id="gal-search" class="input" style="width:100%; max-width:220px;" placeholder="Buscar persona o título..." value="${app.escapeHtml(searchPeople)}" />
             <button class="btn-secondary" id="gal-new-album">+ Nuevo Álbum</button>
           </div>
         </div>

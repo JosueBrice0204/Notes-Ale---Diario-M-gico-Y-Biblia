@@ -184,6 +184,23 @@ const AleCharacters = (() => {
         'Si alguna tarea parece imposible, tómala como una partida de ajedrez mágico: una jugada a la vez.',
         'Oye… entre nosotros, las galletas de mamá ayudan más que cualquier poción cuando el día se complica.'
       ]
+    },
+    josue: {
+      id: 'josue',
+      name: 'Nota de Josué 🎂',
+      img: 'assets/icons/icon-192.png',
+      tag: 'Regalo de Cumpleaños • Alejandra y Yo',
+      quote: '“Un recuerdo especial guardado con todo cariño para ti, {name}, con promesas de Dios y momentos inolvidables juntos.”',
+      tutorialTitle: 'Sección Especial: Josué 💌',
+      tutorialDesc: 'Aquí encontrarás una carta dedicada especialmente para ti y todas las fotos de Alejandra y Yo.',
+      tutorialBullets: [
+        '🎂 Carta personal de cumpleaños escrita con cariño.',
+        '📖 Versículos dedicados en cursiva: Miqueas 7:8-10, 1 Juan 1:9 y Jeremías 29:11-14.',
+        '📸 Galería completa con las 23 fotos de Alejandra y Yo listas para ver en grande.'
+      ],
+      randomTips: [
+        '¡No olvides pasarte por la sección de Josué cuando quieras leer su nota y ver sus recuerdos!'
+      ]
     }
   };
 
