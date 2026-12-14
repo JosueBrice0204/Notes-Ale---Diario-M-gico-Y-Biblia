@@ -1,0 +1,552 @@
+/* ==========================================================================
+   Notes Ale — Sección Biblia RVR 1960 (Color de la App + Rosa Floral • Oscuro y Claro)
+   ========================================================================== */
+
+/* ---------- MODO OSCURO (Por defecto: mismo fondo oscuro de la app con rosa floral) ---------- */
+body.theme-bible-floral {
+  --bible-pink: #ff9ec4;
+  --bible-pink-strong: #ec407a;
+  --bible-pink-soft: rgba(244, 143, 177, 0.22);
+  --bible-border: rgba(244, 143, 177, 0.45);
+  background: radial-gradient(circle at 18% 14%, #591843 0%, #270e2e 52%, #14071a 100%);
+  color: #fff5fa;
+}
+
+body.theme-bible-floral .magic-stars {
+  opacity: 0.7;
+  background-image:
+    radial-gradient(2px 2px at 15% 25%, rgba(255, 160, 200, 0.65), transparent),
+    radial-gradient(2px 2px at 72% 18%, rgba(255, 190, 220, 0.55), transparent),
+    radial-gradient(2.5px 2.5px at 42% 78%, rgba(236, 64, 122, 0.45), transparent);
+}
+
+body.theme-bible-floral .sidebar {
+  background: linear-gradient(180deg, rgba(46, 16, 48, 0.97) 0%, rgba(26, 10, 32, 0.99) 100%);
+  border-right: 1px solid var(--bible-border);
+}
+
+body.theme-bible-floral .brand {
+  border-bottom-color: var(--bible-border);
+}
+
+body.theme-bible-floral .brand-crest,
+body.theme-bible-floral .brand-text h1 {
+  color: #f48fb1;
+}
+
+body.theme-bible-floral .brand-text span {
+  color: #ffb6d0;
+}
+
+body.theme-bible-floral .nav-item:hover {
+  background: rgba(244, 143, 177, 0.12);
+  border-color: rgba(244, 143, 177, 0.28);
+}
+
+body.theme-bible-floral .nav-item-bible.active {
+  background: linear-gradient(135deg, #c2185b, #7b1fa2);
+  color: #fff5f8;
+  border-color: #f48fb1;
+  box-shadow: 0 4px 16px rgba(236, 64, 122, 0.35);
+}
+
+body.theme-bible-floral .sidebar-footer {
+  border-top-color: var(--bible-border);
+}
+
+body.theme-bible-floral .btn-outline-magic {
+  background: rgba(244, 143, 177, 0.1);
+  color: #f48fb1;
+  border-color: var(--bible-border);
+}
+
+body.theme-bible-floral .topbar-left h2 {
+  color: #f48fb1;
+}
+
+body.theme-bible-floral .live-clock,
+body.theme-bible-floral .btn-chip {
+  background: #261838;
+  color: #ffb6d0;
+  border-color: var(--bible-border);
+}
+
+body.theme-bible-floral .character-banner {
+  background: linear-gradient(135deg, rgba(49, 24, 65, 0.94), rgba(118, 28, 72, 0.78));
+  border: 1px solid var(--bible-border);
+}
+
+body.theme-bible-floral .character-avatar-wrap {
+  background: radial-gradient(circle, rgba(244, 143, 177, 0.3), rgba(20, 12, 31, 0.88));
+  border-color: #f48fb1;
+}
+
+body.theme-bible-floral .character-tag {
+  background: rgba(244, 143, 177, 0.18);
+  color: #ffb6d0;
+}
+
+body.theme-bible-floral .card {
+  background: linear-gradient(160deg, rgba(56, 22, 62, 0.96), rgba(74, 24, 62, 0.9));
+  color: #fff5fa;
+  border: 1.5px solid var(--bible-border);
+}
+
+body.theme-bible-floral .card-title {
+  color: #f48fb1;
+}
+
+body.theme-bible-floral .muted {
+  color: #d6b6c9;
+}
+
+body.theme-bible-floral .input,
+body.theme-bible-floral .select,
+body.theme-bible-floral .textarea {
+  background: rgba(16, 9, 26, 0.7);
+  color: #fdf2f7;
+  border-color: var(--bible-border);
+}
+
+body.theme-bible-floral .input:focus,
+body.theme-bible-floral .select:focus,
+body.theme-bible-floral .textarea:focus {
+  border-color: #f48fb1;
+}
+
+body.theme-bible-floral .btn-primary {
+  background: linear-gradient(135deg, #ec407a, #ad1457);
+  color: #ffffff;
+}
+
+body.theme-bible-floral .btn-secondary {
+  background: rgba(244, 143, 177, 0.16);
+  color: #ffb6d0;
+  border-color: rgba(244, 143, 177, 0.45);
+}
+
+body.theme-bible-floral .pill-tab {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6c6d8;
+  border-color: rgba(244, 143, 177, 0.25);
+}
+
+body.theme-bible-floral .pill-tab.active {
+  background: #ec407a;
+  color: #ffffff;
+  border-color: #f48fb1;
+}
+
+body.theme-bible-floral .modal-card {
+  background: #261838;
+  color: #fdf2f7;
+  border-color: #f48fb1;
+}
+
+/* ---------- Componentes internos de la Biblia (Oscuro por defecto) ---------- */
+
+.bible-floral-hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(49, 24, 65, 0.95) 0%, rgba(112, 26, 69, 0.8) 100%);
+  border: 1.5px solid rgba(244, 143, 177, 0.45);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-magic);
+}
+
+.floral-corner-svg {
+  position: absolute;
+  width: 115px;
+  height: 115px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.floral-corner-tr { top: -8px; right: -8px; }
+.floral-corner-bl { bottom: -10px; left: -10px; transform: rotate(180deg); }
+
+.bible-daily-verse-text {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: #fff2f7;
+  margin: 10px 0;
+}
+
+.bible-ref-accent {
+  color: #f48fb1;
+  font-weight: 700;
+}
+
+.bible-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.bible-book-list {
+  max-height: 410px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.bible-book-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4dde9;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bible-book-btn:hover {
+  background: rgba(244, 143, 177, 0.14);
+  border-color: rgba(244, 143, 177, 0.3);
+}
+
+.bible-book-btn.active {
+  background: linear-gradient(135deg, #ec407a, #ad1457);
+  color: #ffffff;
+}
+
+.chapter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chapter-btn {
+  min-width: 38px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 143, 177, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffb6d0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chapter-btn:hover {
+  background: rgba(244, 143, 177, 0.2);
+}
+
+.chapter-btn.active {
+  background: #ec407a;
+  color: #ffffff;
+  border-color: #f48fb1;
+}
+
+.bible-chapter-reader {
+  background: #261838;
+  border: 1.5px solid rgba(244, 143, 177, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  position: relative;
+}
+
+.bible-palette-box {
+  background: rgba(244, 143, 177, 0.09);
+  border: 1px solid rgba(244, 143, 177, 0.32);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.bible-palette-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffb6d0;
+  margin-bottom: 8px;
+}
+
+.verse-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.verse-row:hover {
+  border-color: rgba(244, 143, 177, 0.45);
+  background: rgba(244, 143, 177, 0.08);
+}
+
+.verse-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #f48fb1;
+  min-width: 26px;
+  padding-top: 3px;
+}
+
+.verse-body {
+  flex: 1;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  line-height: 1.62;
+  color: #fdf2f7;
+}
+
+.verse-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.verse-note-preview {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid #f48fb1;
+  background: rgba(20, 12, 31, 0.65);
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: #ffd6e7;
+}
+
+/* Paletas de Subrayado en Modo Oscuro (tinte legible + borde brillante) */
+.hl-rosa    { background-color: rgba(236, 64, 122, 0.24) !important; border-color: #f48fb1 !important; }
+.hl-lavanda { background-color: rgba(186, 104, 200, 0.24) !important; border-color: #ce93d8 !important; }
+.hl-miel    { background-color: rgba(255, 213, 79, 0.2) !important; border-color: #ffd54f !important; }
+.hl-menta   { background-color: rgba(128, 203, 196, 0.22) !important; border-color: #80cbc4 !important; }
+.hl-durazno { background-color: rgba(255, 171, 145, 0.22) !important; border-color: #ffab91 !important; }
+.hl-cielo   { background-color: rgba(129, 212, 250, 0.22) !important; border-color: #81d4fa !important; }
+
+.palette-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(244, 143, 177, 0.45);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #3a1223;
+}
+
+.palette-swatch.swatch-neutral {
+  background: #2f1f44;
+  color: #fdf2f7;
+}
+
+.palette-swatch.selected {
+  outline: 2.5px solid #f48fb1;
+  outline-offset: 2px;
+}
+
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.concordance-chip {
+  background: rgba(244, 143, 177, 0.15);
+  color: #ffb6d0;
+  border: 1px solid rgba(244, 143, 177, 0.4);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.concordance-chip:hover {
+  background: #ec407a;
+  color: #fff;
+}
+
+.bible-result-card {
+  padding: 10px 12px;
+  border: 1px solid rgba(244, 143, 177, 0.35);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.bible-concordance-item {
+  padding: 8px 10px;
+  border-left: 3px solid #f48fb1;
+  background: rgba(244, 143, 177, 0.08);
+  margin-top: 6px;
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+}
+
+.bible-note-card {
+  padding: 12px 14px;
+  border: 1px solid rgba(244, 143, 177, 0.38);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bible-note-box {
+  background: rgba(20, 12, 31, 0.6);
+  padding: 8px 10px;
+  border-left: 3px solid #ec407a;
+  border-radius: 0 8px 8px 0;
+  color: #fdf2f7;
+}
+
+.bible-modal-verse {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-style: italic;
+  background: rgba(244, 143, 177, 0.12);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 143, 177, 0.35);
+  color: #fff2f7;
+  margin-bottom: 14px;
+}
+
+/* ==========================================================================
+   MODO CLARO de la Biblia (Blanco y Contraste con Rosa Floral)
+   ========================================================================== */
+
+body.theme-bible-floral.mode-light {
+  background: linear-gradient(135deg, #ffffff 0%, #fff4f8 48%, #ffe4ee 100%);
+  color: #4a152b;
+}
+
+body.theme-bible-floral.mode-light .magic-stars {
+  opacity: 0.25;
+}
+
+body.theme-bible-floral.mode-light .sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
+  border-right: 1.5px solid #f8bbd0;
+}
+
+body.theme-bible-floral.mode-light .brand { border-bottom-color: #f8bbd0; }
+body.theme-bible-floral.mode-light .brand-crest,
+body.theme-bible-floral.mode-light .brand-text h1 { color: #c2185b; }
+body.theme-bible-floral.mode-light .brand-text span { color: #ec407a; }
+body.theme-bible-floral.mode-light .nav-item { color: #7a3450; }
+body.theme-bible-floral.mode-light .nav-item:hover { background: #fce4ec; color: #880e4f; border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .nav-item-bible.active {
+  background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+  color: #6a0f37;
+  border-color: #c2185b;
+}
+body.theme-bible-floral.mode-light .sidebar-footer { border-top-color: #f8bbd0; }
+body.theme-bible-floral.mode-light .btn-outline-magic { background: #fff0f5; color: #ad1457; border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .btn-ghost-magic { color: #7a3450; }
+body.theme-bible-floral.mode-light .topbar-left h2 { color: #ad1457; }
+body.theme-bible-floral.mode-light .topbar-date { color: #9e4b6d; }
+body.theme-bible-floral.mode-light .live-clock,
+body.theme-bible-floral.mode-light .btn-chip { background: #ffffff; color: #ad1457; border-color: #f48fb1; }
+
+body.theme-bible-floral.mode-light .character-banner {
+  background: linear-gradient(135deg, #ffffff 0%, #fce4ec 100%);
+  border: 1.5px solid #f48fb1;
+}
+body.theme-bible-floral.mode-light .character-avatar-wrap {
+  background: radial-gradient(circle, #fff 0%, #fce4ec 100%);
+  border-color: #ec407a;
+}
+body.theme-bible-floral.mode-light .character-tag { background: #fce4ec; color: #c2185b; }
+body.theme-bible-floral.mode-light .character-name { color: #880e4f; }
+body.theme-bible-floral.mode-light .character-quote { color: #6a1b3d; }
+
+body.theme-bible-floral.mode-light .card,
+body.theme-bible-floral.mode-light .bible-chapter-reader {
+  background: #ffffff;
+  color: #4a152b;
+  border: 1.5px solid #f8bbd0;
+  box-shadow: 0 10px 28px rgba(216, 27, 96, 0.08);
+}
+
+body.theme-bible-floral.mode-light .card-title,
+body.theme-bible-floral.mode-light .bible-ref-accent,
+body.theme-bible-floral.mode-light .verse-num { color: #c2185b; }
+body.theme-bible-floral.mode-light .muted { color: #8e4a67; }
+
+body.theme-bible-floral.mode-light .input,
+body.theme-bible-floral.mode-light .select,
+body.theme-bible-floral.mode-light .textarea {
+  background: #fff9fb;
+  color: #4a152b;
+  border: 1.5px solid #f48fb1;
+}
+
+body.theme-bible-floral.mode-light .btn-secondary {
+  background: #fce4ec;
+  color: #ad1457;
+  border-color: #f48fb1;
+}
+
+body.theme-bible-floral.mode-light .pill-tab {
+  background: #fff5f8;
+  color: #880e4f;
+  border-color: #f8bbd0;
+}
+body.theme-bible-floral.mode-light .pill-tab.active {
+  background: #d81b60;
+  color: #ffffff;
+  border-color: #d81b60;
+}
+
+body.theme-bible-floral.mode-light .bible-floral-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #fff0f5 55%, #fce4ec 100%);
+  border: 2px solid #f48fb1;
+}
+body.theme-bible-floral.mode-light .bible-daily-verse-text { color: #5c1031; }
+body.theme-bible-floral.mode-light .bible-book-btn { background: #fff8fa; color: #5a1c36; }
+body.theme-bible-floral.mode-light .bible-book-btn:hover { background: #fce4ec; border-color: #f8bbd0; }
+body.theme-bible-floral.mode-light .chapter-btn { background: #ffffff; color: #880e4f; border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .chapter-btn:hover { background: #fce4ec; }
+body.theme-bible-floral.mode-light .bible-palette-box { background: #fff5f8; border-color: #f8bbd0; }
+body.theme-bible-floral.mode-light .bible-palette-label { color: #ad1457; }
+body.theme-bible-floral.mode-light .verse-row:hover { background: #fff7fa; border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .verse-body { color: #3a1223; }
+body.theme-bible-floral.mode-light .verse-note-preview { background: rgba(255, 255, 255, 0.85); color: #7b1f44; }
+body.theme-bible-floral.mode-light .palette-swatch.swatch-neutral { background: #ffffff; color: #4a152b; }
+body.theme-bible-floral.mode-light .concordance-chip { background: #fff0f5; color: #ad1457; border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .bible-result-card { background: #fff9fb; border-color: #f8bbd0; }
+body.theme-bible-floral.mode-light .bible-concordance-item { background: #fff5f8; }
+body.theme-bible-floral.mode-light .bible-note-card { background: #fff9fb; border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .bible-note-box { background: #ffffff; color: #4a152b; }
+body.theme-bible-floral.mode-light .modal-card { background: #ffffff; color: #4a152b; border-color: #ec407a; }
+body.theme-bible-floral.mode-light .bible-modal-verse { background: #fff5f8; color: #4a152b; border-color: #f8bbd0; }
+body.theme-bible-floral.mode-light .cameo-card { background: linear-gradient(135deg, #ffffff 0%, #ffe6f0 100%); border-color: #f48fb1; }
+body.theme-bible-floral.mode-light .cameo-badge { background: #fce4ec; color: #ad1457; }
+body.theme-bible-floral.mode-light .cameo-name { color: #c2185b; }
+body.theme-bible-floral.mode-light .cameo-tip { color: #4a152b; }
+
+/* Paletas de Subrayado en Modo Claro */
+body.theme-bible-floral.mode-light .hl-rosa    { background-color: #ffd6e7 !important; border-color: #f48fb1 !important; }
+body.theme-bible-floral.mode-light .hl-lavanda { background-color: #efe2ff !important; border-color: #ce93d8 !important; }
+body.theme-bible-floral.mode-light .hl-miel    { background-color: #fff3c4 !important; border-color: #ffd54f !important; }
+body.theme-bible-floral.mode-light .hl-menta   { background-color: #dcf7ea !important; border-color: #80cbc4 !important; }
+body.theme-bible-floral.mode-light .hl-durazno { background-color: #ffe3d3 !important; border-color: #ffab91 !important; }
+body.theme-bible-floral.mode-light .hl-cielo   { background-color: #dff2ff !important; border-color: #81d4fa !important; }
