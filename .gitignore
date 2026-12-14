@@ -5,8 +5,9 @@ android/
 dist-pages/
 *.apk
 
-# PDFs fuente originales (los libros ya están extraídos en js/data/books/*.js)
+# Carpetas fuente originales (los libros y fotos optimizadas ya están dentro de js/ y assets/)
 Libros de Harry Potter/
+Alejandra y Yo/
 
 # Archivos de sistema
 .DS_Store
