@@ -2,7 +2,7 @@
    Notes Ale — Service Worker (PWA Instalable y Offline en Teléfono)
    ========================================================================== */
 
-const CACHE_NAME = 'notes-ale-cache-v6';
+const CACHE_NAME = 'notes-ale-cache-v7';
 const DAILY_CFG_CACHE = 'notes-ale-daily-verse';
 const DAILY_CFG_URL = './daily-verse-config.json';
 const CORE_ASSETS = [
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   './css/bible-floral.css',
   './js/db.js',
   './js/pin.js',
+  './js/device-media.js',
   './js/audio.js',
   './js/notifications.js',
   './js/characters.js',
@@ -27,6 +28,7 @@ const CORE_ASSETS = [
   './js/modules/calendar.js',
   './js/modules/tasks.js',
   './js/modules/gallery.js',
+  './js/modules/music.js',
   './js/modules/bible.js',
   './js/modules/hp-library.js',
   './js/modules/josue.js',

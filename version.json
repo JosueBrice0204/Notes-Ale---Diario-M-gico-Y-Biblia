@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "buildDate": "2026-12-14",
+  "version": "2.0.0",
+  "buildDate": "2026-12-18",
   "bundleUrl": "https://josuebrice0204.github.io/Notes-Ale---Diario-M-gico-Y-Biblia/bundle.zip",
-  "notes": "Bloqueo con PIN local (121207 + cambio de PIN), almacenamiento 100% local en tu dispositivo y sección especial de Josué con sus fotos y versículos."
+  "notes": "Galería automática estilo Google Fotos directa del teléfono y Reproductor de Música local sin subir archivos."
 }
