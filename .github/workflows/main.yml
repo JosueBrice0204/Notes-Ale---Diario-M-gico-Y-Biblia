@@ -76,21 +76,28 @@ jobs:
             console.log("variables.gradle:\n" + fs.readFileSync(varsPath, "utf8"));
           '
 
-      - name: Configurar permisos de alarma y notificaciones Android
+      - name: Configurar permisos, fotos/música nativa y notificaciones Android
         run: |
+          cp android-native/DeviceMediaPlugin.java android/app/src/main/java/com/notesale/app/DeviceMediaPlugin.java
+          cp android-native/MainActivity.java android/app/src/main/java/com/notesale/app/MainActivity.java
           node -e '
             const fs = require("fs");
             const p = "android/app/src/main/AndroidManifest.xml";
             let s = fs.readFileSync(p, "utf8");
             const perms = [
-              "android.permission.POST_NOTIFICATIONS",
-              "android.permission.SCHEDULE_EXACT_ALARM",
-              "android.permission.USE_EXACT_ALARM",
-              "android.permission.WAKE_LOCK",
-              "android.permission.RECEIVE_BOOT_COMPLETED"
-            ].map(n => `    <uses-permission android:name="${n}" />`).join("\n");
-            if (!s.includes("POST_NOTIFICATIONS")) {
-              s = s.replace("<application", perms + "\n    <application");
+              "<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />",
+              "<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\" />",
+              "<uses-permission android:name=\"android.permission.USE_EXACT_ALARM\" />",
+              "<uses-permission android:name=\"android.permission.WAKE_LOCK\" />",
+              "<uses-permission android:name=\"android.permission.RECEIVE_BOOT_COMPLETED\" />",
+              "<uses-permission android:name=\"android.permission.READ_MEDIA_IMAGES\" />",
+              "<uses-permission android:name=\"android.permission.READ_MEDIA_AUDIO\" />",
+              "<uses-permission android:name=\"android.permission.READ_MEDIA_VISUAL_USER_SELECTED\" />",
+              "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\" />"
+            ];
+            const missing = perms.filter(tag => !s.includes(tag.split("\"")[1]));
+            if (missing.length > 0) {
+              s = s.replace("<application", missing.map(x => "    " + x).join("\n") + "\n    <application");
               fs.writeFileSync(p, s, "utf8");
             }
           '
@@ -126,8 +133,16 @@ jobs:
       - name: Publicar en GitHub Pages (App Web + Descarga APK)
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: dist-pages
 
+  deploy:
+    needs: build-apk-and-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Desplegar GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
