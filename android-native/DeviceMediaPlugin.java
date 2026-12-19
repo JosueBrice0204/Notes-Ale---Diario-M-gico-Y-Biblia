@@ -1,13 +1,17 @@
 package com.notesale.app;
 
 import android.Manifest;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.IBinder;
 import android.provider.MediaStore;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
@@ -22,6 +26,7 @@ import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import org.json.JSONObject;
 
 @CapacitorPlugin(
     name = "DeviceMedia",
@@ -32,6 +37,85 @@ import java.util.List;
     }
 )
 public class DeviceMediaPlugin extends Plugin {
+
+    private MusicPlayerService musicService = null;
+    private boolean serviceBound = false;
+    private final List<Runnable> pendingOps = new ArrayList<>();
+
+    private final ServiceConnection serviceConn = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder binder) {
+            MusicPlayerService.LocalBinder b = (MusicPlayerService.LocalBinder) binder;
+            musicService = b.getService();
+            serviceBound = true;
+            musicService.setListener(() -> notifyListeners("musicState", buildMusicStateObj()));
+            List<Runnable> copy;
+            synchronized (pendingOps) {
+                copy = new ArrayList<>(pendingOps);
+                pendingOps.clear();
+            }
+            for (Runnable r : copy) {
+                r.run();
+            }
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            serviceBound = false;
+            musicService = null;
+        }
+    };
+
+    private void ensureMusicService(Runnable action) {
+        if (serviceBound && musicService != null) {
+            action.run();
+            return;
+        }
+        synchronized (pendingOps) {
+            pendingOps.add(action);
+        }
+        Context ctx = getContext();
+        if (ctx != null) {
+            Intent intent = new Intent(ctx, MusicPlayerService.class);
+            try {
+                ctx.startService(intent);
+            } catch (Exception ignored) {}
+            ctx.bindService(intent, serviceConn, Context.BIND_AUTO_CREATE);
+        }
+    }
+
+    private JSObject buildMusicStateObj() {
+        JSObject obj = new JSObject();
+        if (musicService == null) {
+            obj.put("hasTrack", false);
+            obj.put("isPlaying", false);
+            obj.put("positionMs", 0);
+            obj.put("durationMs", 0);
+            return obj;
+        }
+        MusicPlayerService.TrackItem cur = musicService.getCurrentTrack();
+        obj.put("hasTrack", cur != null);
+        obj.put("trackId", cur != null ? cur.id : "");
+        obj.put("title", cur != null ? cur.title : "");
+        obj.put("artist", cur != null ? cur.artist : "");
+        obj.put("folder", cur != null ? cur.folder : "");
+        obj.put("isPlaying", musicService.getIsPlaying());
+        obj.put("positionMs", musicService.getCurrentPositionMs());
+        obj.put("durationMs", musicService.getDurationMs());
+        return obj;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (serviceBound && getContext() != null) {
+            try {
+                if (musicService != null) musicService.setListener(null);
+                getContext().unbindService(serviceConn);
+            } catch (Exception ignored) {}
+            serviceBound = false;
+        }
+        super.handleOnDestroy();
+    }
 
     private boolean hasImagesPermission() {
         Context ctx = getContext();
@@ -332,5 +416,93 @@ public class DeviceMediaPlugin extends Plugin {
             result.put("items", items);
             call.resolve(result);
         }).start();
+    }
+
+    @PluginMethod
+    public void playTrack(PluginCall call) {
+        JSArray arr = call.getArray("tracks");
+        final int startIndex = call.getInt("index", 0);
+        final boolean shuffle = call.getBoolean("shuffle", false);
+        final String repeat = call.getString("repeat", "all");
+
+        final List<MusicPlayerService.TrackItem> list = new ArrayList<>();
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                try {
+                    JSONObject o = arr.getJSONObject(i);
+                    MusicPlayerService.TrackItem t = new MusicPlayerService.TrackItem();
+                    t.id = o.optString("id", "");
+                    t.title = o.optString("title", "Canción");
+                    t.artist = o.optString("artist", "Artista desconocido");
+                    t.album = o.optString("album", "");
+                    t.folder = o.optString("folder", "Música");
+                    t.contentUri = o.optString("contentUri", "");
+                    t.path = o.optString("path", "");
+                    t.durationMs = o.optLong("durationMs", 0L);
+                    list.add(t);
+                } catch (Exception ignored) {}
+            }
+        }
+
+        ensureMusicService(() -> {
+            musicService.setQueueAndPlay(list, startIndex, shuffle, repeat);
+            call.resolve(buildMusicStateObj());
+        });
+    }
+
+    @PluginMethod
+    public void togglePlayPause(PluginCall call) {
+        ensureMusicService(() -> {
+            musicService.togglePlayPause();
+            call.resolve(buildMusicStateObj());
+        });
+    }
+
+    @PluginMethod
+    public void pausePlayback(PluginCall call) {
+        if (serviceBound && musicService != null) {
+            musicService.pausePlayback();
+        }
+        call.resolve(buildMusicStateObj());
+    }
+
+    @PluginMethod
+    public void nextTrack(PluginCall call) {
+        ensureMusicService(() -> {
+            musicService.playNext(false);
+            call.resolve(buildMusicStateObj());
+        });
+    }
+
+    @PluginMethod
+    public void prevTrack(PluginCall call) {
+        ensureMusicService(() -> {
+            musicService.playPrev();
+            call.resolve(buildMusicStateObj());
+        });
+    }
+
+    @PluginMethod
+    public void seekTo(PluginCall call) {
+        final int posMs = call.getInt("positionMs", 0);
+        ensureMusicService(() -> {
+            musicService.seekTo(posMs);
+            call.resolve(buildMusicStateObj());
+        });
+    }
+
+    @PluginMethod
+    public void setPlaybackOptions(PluginCall call) {
+        final boolean shuffle = call.getBoolean("shuffle", false);
+        final String repeat = call.getString("repeat", "all");
+        if (serviceBound && musicService != null) {
+            musicService.setOptions(shuffle, repeat);
+        }
+        call.resolve(buildMusicStateObj());
+    }
+
+    @PluginMethod
+    public void getPlaybackState(PluginCall call) {
+        call.resolve(buildMusicStateObj());
     }
 }
