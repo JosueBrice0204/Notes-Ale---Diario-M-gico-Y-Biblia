@@ -101,11 +101,22 @@ const AleDB = (() => {
         }
       ],
       galleryAlbums: ['Momentos', 'Personas', 'Familia', 'Amigas', 'Otros'],
+      galleryMeta: {},  // key "photoId": { title, album, people, important } sin duplicar la foto del teléfono
+      music: {
+        favorites: [],
+        shuffle: false,
+        repeat: 'all'
+      },
       bible: {
         highlights: {}, // key "bookId-chapter-verse": { color: 'rosa', bookId, chapter, verse, bookName, text, updatedAt }
         notes: {},      // key "bookId-chapter-verse": { text, bookId, chapter, verse, bookName, verseText, updatedAt }
         lastBook: 19,   // Salmos
-        lastChapter: 23
+        lastChapter: 23,
+        dailyVerseNotif: {
+          enabled: true,
+          time: '08:00',
+          lastSentDate: ''
+        }
       },
       hpBooks: {
         progress: {},   // bookId: { readChapters: [1,2], notes: '', currentChapter: 0 }
@@ -123,11 +134,21 @@ const AleDB = (() => {
       }
       const parsed = JSON.parse(raw);
       const def = defaultState();
+      const parsedBible = parsed.bible || {};
       return {
         ...def,
         ...parsed,
         profile: { ...def.profile, ...(parsed.profile || {}) },
-        bible: { ...def.bible, ...(parsed.bible || {}) },
+        galleryMeta: { ...(parsed.galleryMeta || {}) },
+        music: { ...def.music, ...(parsed.music || {}) },
+        bible: {
+          ...def.bible,
+          ...parsedBible,
+          dailyVerseNotif: {
+            ...def.bible.dailyVerseNotif,
+            ...(parsedBible.dailyVerseNotif || {})
+          }
+        },
         hpBooks: { ...def.hpBooks, ...(parsed.hpBooks || {}) }
       };
     } catch (e) {

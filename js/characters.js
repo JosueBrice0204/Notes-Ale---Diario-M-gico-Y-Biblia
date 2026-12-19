@@ -113,8 +113,8 @@ const AleCharacters = (() => {
       tutorialTitle: 'Galería de Recuerdos — Luna Lovegood 📸',
       tutorialDesc: 'Mis gafas Spectrespecs dicen que cada foto guarda un poco de luz. Las cosas que amamos siempre vuelven a nosotras, ¿sabes?',
       tutorialBullets: [
-        '📲 Fotos de tu propio mundo: elige o arrastra imágenes desde tu teléfono o computadora; se quedan aquí contigo.',
-        '📁 Álbumes encantados: ordénalas por Momentos, Personas, Familia, Amigas o inventa tus propios álbumes.',
+        '📱 Fotos reales del teléfono: se muestran directo sin subirlas una por una, organizadas por fecha como Google Fotos.',
+        '📁 Carpetas y álbumes: filtra por Cámara, WhatsApp, Momentos, Personas, Familia o crea tus propios álbumes.',
         '⭐ Momentos Importantes: ponle una estrella a las fotos que más hacen sonreír a tu corazón.',
         '✨ Sorpresa diaria: cada mañana elegiré una foto al azar para recordarte lo bonito que ya has vivido.'
       ],
@@ -122,6 +122,23 @@ const AleCharacters = (() => {
         'Creo que hoy es un buen día para mirar una foto vieja y sonreír sin motivo, {name}.',
         'Si etiquetas a las personas en tus fotos, luego podrás encontrarlas rapidísimo... aunque no tengas Spectrespecs.',
         'No importa si una foto es sencilla; si te dio alegría, merece su estrellita de ⭐ Importante.'
+      ]
+    },
+    music: {
+      id: 'music',
+      name: 'Ron Weasley • Sala de Música',
+      img: 'assets/characters/ron.jpg',
+      tag: 'Música Local del Teléfono • Sin Subir Archivos',
+      quote: '“¡Eh, {name}! Hasta la radio mágica suena mejor cuando pones tus propias canciones del teléfono mientras haces tareas o lees un rato.”',
+      tutorialTitle: 'Reproductor de Música — Ron Weasley 🎵',
+      tutorialDesc: 'Aquí puedes escuchar toda la música guardada en tu celular sin tener que subir ninguna canción.',
+      tutorialBullets: [
+        '🎧 Canciones del teléfono: muestra tus MP3 y audios directo desde el almacenamiento del dispositivo.',
+        '🔀 Controles completos: reproduce, pausa, adelanta, activa modo Aleatorio, Repetir y marca tus ⭐ Favoritas.',
+        '✨ Música mientras usas la app: puedes seguir navegando por tu Diario o la Biblia con la mini barra abajo.'
+      ],
+      randomTips: [
+        '¡Pon una buena canción de tu teléfono en Música mientras escribes en tu diario o estudias, {name}!'
       ]
     },
     bible: {

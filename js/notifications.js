@@ -5,6 +5,10 @@
 const AleNotifications = (() => {
   const CHANNEL_ID = 'notes-ale-alarms';
   const ACTION_TYPE_ID = 'ACTIVITY_CHECK';
+  const BIBLE_CHANNEL_ID = 'notes-ale-bible';
+  const BIBLE_ACTION_TYPE_ID = 'BIBLE_DAILY_VERSE';
+  const DAILY_CFG_CACHE = 'notes-ale-daily-verse';
+  const DAILY_CFG_URL = './daily-verse-config.json';
 
   function isNativeCap() {
     return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications);
@@ -32,14 +36,30 @@ const AleNotifications = (() => {
           visibility: 1,
           vibration: true
         });
+        await LN.createChannel({
+          id: BIBLE_CHANNEL_ID,
+          name: 'Versículo Diario • Notes Ale',
+          description: 'Versículo aleatorio diario de la Biblia Reina Valera 1960',
+          importance: 4,
+          visibility: 1,
+          vibration: true
+        });
         await LN.registerActionTypes({
-          types: [{
-            id: ACTION_TYPE_ID,
-            actions: [
-              { id: 'done', title: '✅ Sí, cumplida' },
-              { id: 'snooze', title: '⏰ Posponer 5 min' }
-            ]
-          }]
+          types: [
+            {
+              id: ACTION_TYPE_ID,
+              actions: [
+                { id: 'done', title: '✅ Sí, cumplida' },
+                { id: 'snooze', title: '⏰ Posponer 5 min' }
+              ]
+            },
+            {
+              id: BIBLE_ACTION_TYPE_ID,
+              actions: [
+                { id: 'read-verse', title: '📖 Leer capítulo' }
+              ]
+            }
+          ]
         });
         LN.addListener('localNotificationActionPerformed', (ev) => {
           const extra = (ev.notification && ev.notification.extra) || {};
@@ -128,8 +148,110 @@ const AleNotifications = (() => {
     return new Date(y, m - 1, d, hh, mm, 0, 0);
   }
 
-  // Sincroniza todas las alarmas, eventos con aviso y tareas con hora en Android nativo
+  async function syncDailyVerseCache(state) {
+    if (!('caches' in window) || typeof AleBibleData === 'undefined') return;
+    try {
+      const cfg = (state && state.bible && state.bible.dailyVerseNotif) || { enabled: true, time: '08:00', lastSentDate: '' };
+      const payload = {
+        enabled: cfg.enabled !== false,
+        time: cfg.time || '08:00',
+        lastSentDate: cfg.lastSentDate || '',
+        verses: AleBibleData.DAILY_VERSES || []
+      };
+      const cache = await caches.open(DAILY_CFG_CACHE);
+      await cache.put(DAILY_CFG_URL, new Response(JSON.stringify(payload), {
+        headers: { 'Content-Type': 'application/json' }
+      }));
+    } catch (_) {}
+  }
+
+  async function showDailyVerseNow(dateISO = AleDB.todayISO(), offset = 0) {
+    if (typeof AleBibleData === 'undefined') return false;
+    const verse = AleBibleData.getDailyVerse(dateISO, offset);
+    const title = `🌸 Versículo del Día • ${verse.ref}`;
+    const body = `“${verse.text}”`;
+    const extra = {
+      kind: 'daily-verse',
+      bookId: verse.bookId,
+      ch: verse.ch,
+      v: verse.v,
+      ref: verse.ref,
+      dateISO
+    };
+
+    if (isNativeCap()) {
+      const LN = window.Capacitor.Plugins.LocalNotifications;
+      try {
+        await LN.schedule({
+          notifications: [{
+            id: hashIntId(`bible-now-${dateISO}-${Date.now()}`),
+            title,
+            body,
+            channelId: BIBLE_CHANNEL_ID,
+            actionTypeId: BIBLE_ACTION_TYPE_ID,
+            extra,
+            schedule: { at: new Date(Date.now() + 250) }
+          }]
+        });
+        return true;
+      } catch (_) {}
+    }
+
+    if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, {
+            body,
+            tag: `notes-ale-daily-verse-${dateISO}`,
+            icon: './assets/icons/icon-192.png',
+            badge: './assets/icons/icon-192.png',
+            vibrate: [180, 90, 180],
+            data: extra,
+            actions: [
+              { action: 'read-verse', title: '📖 Leer capítulo' }
+            ]
+          });
+          return true;
+        }
+      } catch (_) {}
+    }
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, icon: './assets/icons/icon-192.png', tag: `notes-ale-daily-verse-${dateISO}` });
+      return true;
+    }
+
+    return false;
+  }
+
+  async function checkDueDailyVerse(app) {
+    if (!app || !app.state || !app.state.bible) return;
+    const cfg = app.state.bible.dailyVerseNotif;
+    if (!cfg || cfg.enabled === false) return;
+
+    const today = AleDB.todayISO();
+    if (cfg.lastSentDate === today) return;
+
+    const targetHHMM = cfg.time || '08:00';
+    const now = new Date();
+    const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    if (nowHHMM < targetHHMM) return;
+
+    cfg.lastSentDate = today;
+    app.persist();
+    syncDailyVerseCache(app.state);
+
+    // En Android nativo los avisos futuros ya se programan en el sistema operativo;
+    // en Web/PWA (o si quedó pendiente en segundo plano), enviamos aquí el aviso del día.
+    if (!isNativeCap()) {
+      await showDailyVerseNow(today);
+    }
+  }
+
+  // Sincroniza todas las alarmas, eventos con aviso, tareas con hora y versículo diario en Android nativo
   async function syncAllSchedules(state) {
+    syncDailyVerseCache(state);
     if (!isNativeCap()) return;
     const LN = window.Capacitor.Plugins.LocalNotifications;
     try {
@@ -208,6 +330,35 @@ const AleNotifications = (() => {
         }
       });
 
+      // Versículo Aleatorio Diario (próximos 30 días, funciona con app cerrada/segundo plano)
+      const bibleCfg = (state.bible && state.bible.dailyVerseNotif) || { enabled: true, time: '08:00' };
+      if (bibleCfg.enabled !== false && typeof AleBibleData !== 'undefined') {
+        const baseISO = AleDB.todayISO();
+        const bibleTime = bibleCfg.time || '08:00';
+        for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
+          const targetISO = AleBibleData.addDaysISO(baseISO, dayOffset);
+          const dt = parseDateTime(targetISO, bibleTime);
+          if (!dt || dt.getTime() <= nowMs) continue;
+          const verse = AleBibleData.getDailyVerse(targetISO);
+          toSchedule.push({
+            id: hashIntId(`bible-daily-${targetISO}`),
+            title: `🌸 Versículo del Día • ${verse.ref}`,
+            body: `“${verse.text}”`,
+            channelId: BIBLE_CHANNEL_ID,
+            actionTypeId: BIBLE_ACTION_TYPE_ID,
+            extra: {
+              kind: 'daily-verse',
+              bookId: verse.bookId,
+              ch: verse.ch,
+              v: verse.v,
+              ref: verse.ref,
+              dateISO: targetISO
+            },
+            schedule: { at: dt, allowWhileIdle: true }
+          });
+        }
+      }
+
       if (toSchedule.length > 0) {
         await LN.schedule({ notifications: toSchedule });
       }
@@ -220,6 +371,8 @@ const AleNotifications = (() => {
     init,
     requestPermission,
     showNow,
+    showDailyVerseNow,
+    checkDueDailyVerse,
     syncAllSchedules
   };
 })();

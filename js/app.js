@@ -10,6 +10,7 @@
     calendar: 'Calendario y Fechas Importantes',
     tasks: 'Tareas Diarias',
     gallery: 'Galería de Recuerdos',
+    music: 'Reproductor de Música',
     bible: 'Biblia Reina Valera 1960',
     'hp-books': 'Biblioteca de Harry Potter',
     josue: 'Nota Especial de Josué'
@@ -156,6 +157,8 @@
         AleTasks.render(mainView, this);
       } else if (sectionId === 'gallery') {
         await AleGallery.render(mainView, this);
+      } else if (sectionId === 'music') {
+        await AleMusic.render(mainView, this);
       } else if (sectionId === 'bible') {
         await AleBible.render(mainView, this);
       } else if (sectionId === 'hp-books') {
@@ -163,6 +166,8 @@
       } else if (sectionId === 'josue') {
         AleJosue.render(mainView, this);
       }
+
+      if (typeof AleMusic !== 'undefined') AleMusic.updateMiniPlayerUI();
 
       // Renderizar aparición aleatoria de otro personaje realista en la sección
       this.renderCameo(sectionId);
@@ -252,6 +257,7 @@
   }
 
   function triggerAlarmModal(alarm) {
+    if (typeof AleMusic !== 'undefined') AleMusic.pauseForAlarm();
     activeRingingAlarm = alarm;
     document.getElementById('ring-title').textContent = alarm.title || '¡Alarma de Notes Ale!';
     document.getElementById('ring-time').textContent = alarm.time;
@@ -431,24 +437,46 @@
 
   // Inicialización
   AleTasks.resetDailyTasksIfNewDay(app.state);
+  if (typeof AleMusic !== 'undefined') AleMusic.init(app);
   app.applyThemeMode();
   setupEvents();
   updateClock();
   app.updateBadges();
   app.updateHouseCrests();
-  app.navigate('dashboard');
+  // Revisar si se abrió desde la notificación del versículo diario
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('openSection') === 'bible') {
+      const bId = Number(params.get('bookId'));
+      const ch = Number(params.get('ch'));
+      if (bId) app.state.bible.lastBook = bId;
+      if (ch) app.state.bible.lastChapter = ch;
+      app.persist();
+      app.navigate('bible');
+    } else {
+      app.navigate('dashboard');
+    }
+  } catch (_) {
+    app.navigate('dashboard');
+  }
 
   AleNotifications.init((action, extra) => {
     if (action === 'done') {
       markActivityCompleted(extra);
     } else if (action === 'snooze') {
       snoozeActivity(extra);
+    } else if ((action === 'read-verse' || action === 'tap') && extra && extra.kind === 'daily-verse') {
+      if (extra.bookId) app.state.bible.lastBook = Number(extra.bookId);
+      if (extra.ch) app.state.bible.lastChapter = Number(extra.ch);
+      app.persist();
+      app.navigate('bible');
     }
   });
   AleNotifications.syncAllSchedules(app.state);
 
   AlePin.init(() => {
     AleUpdater.init(app);
+    AleNotifications.checkDueDailyVerse(app);
     if (!app.state.profile.tutorialDone) {
       setTimeout(() => AleTutorial.start(app, -1), 250);
     }
@@ -457,10 +485,21 @@
   setInterval(updateClock, 1000);
   setInterval(() => {
     AleAlarms.checkDueAlarms(app, triggerAlarmModal);
+    AleNotifications.checkDueDailyVerse(app);
   }, 5000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      AleNotifications.checkDueDailyVerse(app);
+    }
+  });
 
   // Registrar Service Worker para PWA offline en GitHub Pages / navegador móvil
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (reg && 'periodicSync' in reg) {
+        reg.periodicSync.register('notes-ale-daily-verse', { minInterval: 12 * 60 * 60 * 1000 }).catch(() => {});
+      }
+    }).catch(() => {});
   }
 })();

@@ -3,7 +3,7 @@
    ========================================================================== */
 
 const AleUpdater = (() => {
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '2.0.1';
   const REMOTE_VERSION_URL = 'https://josuebrice0204.github.io/Notes-Ale---Diario-M-gico-Y-Biblia/version.json';
   const DEFAULT_BUNDLE_URL = 'https://josuebrice0204.github.io/Notes-Ale---Diario-M-gico-Y-Biblia/bundle.zip';
 
