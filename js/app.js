@@ -381,6 +381,15 @@
       });
     }
 
+    // Botón Respaldo (Exportar / Importar)
+    const bkBtn = document.getElementById('btn-backup-data');
+    if (bkBtn) {
+      bkBtn.addEventListener('click', () => {
+        closeMobileDrawer();
+        AleBackup.openModal(app);
+      });
+    }
+
     // Permiso de notificaciones
     const notifBtn = document.getElementById('btn-notif-perm');
     const updateNotifBtn = () => {
@@ -471,8 +480,9 @@
       app.persist();
       app.navigate('bible');
     }
+  }).then(() => {
+    AleNotifications.syncAllSchedules(app.state);
   });
-  AleNotifications.syncAllSchedules(app.state);
 
   AlePin.init(() => {
     AleUpdater.init(app);
