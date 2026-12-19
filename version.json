@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "buildDate": "2026-12-18",
+  "version": "2.0.1",
+  "buildDate": "2026-12-19",
   "bundleUrl": "https://josuebrice0204.github.io/Notes-Ale---Diario-M-gico-Y-Biblia/bundle.zip",
-  "notes": "Galería automática estilo Google Fotos directa del teléfono y Reproductor de Música local sin subir archivos."
+  "notes": "Reproductor nativo en segundo plano para música del teléfono y acceso automático a tus fotos estilo Google Fotos."
 }
