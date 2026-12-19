@@ -79,6 +79,7 @@ jobs:
       - name: Configurar permisos, fotos/música nativa y notificaciones Android
         run: |
           cp android-native/DeviceMediaPlugin.java android/app/src/main/java/com/notesale/app/DeviceMediaPlugin.java
+          cp android-native/MusicPlayerService.java android/app/src/main/java/com/notesale/app/MusicPlayerService.java
           cp android-native/MainActivity.java android/app/src/main/java/com/notesale/app/MainActivity.java
           node -e '
             const fs = require("fs");
@@ -90,6 +91,8 @@ jobs:
               "<uses-permission android:name=\"android.permission.USE_EXACT_ALARM\" />",
               "<uses-permission android:name=\"android.permission.WAKE_LOCK\" />",
               "<uses-permission android:name=\"android.permission.RECEIVE_BOOT_COMPLETED\" />",
+              "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\" />",
+              "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK\" />",
               "<uses-permission android:name=\"android.permission.READ_MEDIA_IMAGES\" />",
               "<uses-permission android:name=\"android.permission.READ_MEDIA_AUDIO\" />",
               "<uses-permission android:name=\"android.permission.READ_MEDIA_VISUAL_USER_SELECTED\" />",
@@ -98,8 +101,12 @@ jobs:
             const missing = perms.filter(tag => !s.includes(tag.split("\"")[1]));
             if (missing.length > 0) {
               s = s.replace("<application", missing.map(x => "    " + x).join("\n") + "\n    <application");
-              fs.writeFileSync(p, s, "utf8");
             }
+            if (!s.includes("MusicPlayerService")) {
+              const svc = "        <service android:name=\".MusicPlayerService\" android:enabled=\"true\" android:exported=\"false\" android:foregroundServiceType=\"mediaPlayback\" />\n    </application>";
+              s = s.replace("</application>", svc);
+            }
+            fs.writeFileSync(p, s, "utf8");
           '
 
       - name: Copiar icono de la app a Android
