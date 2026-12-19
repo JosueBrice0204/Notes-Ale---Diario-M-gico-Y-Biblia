@@ -69,6 +69,8 @@ const AleBible = (() => {
     const daily = AleBibleData.getDailyVerse(AleDB.todayISO(), dailyOffset);
 
     const isLight = (app.state.profile && app.state.profile.themeMode) === 'light';
+    const notifCfg = (bibleState.dailyVerseNotif) || { enabled: true, time: '08:00' };
+    const notifLabel = notifCfg.enabled !== false ? `🔔 Aviso ${notifCfg.time || '08:00'}` : '🔕 Aviso OFF';
 
     container.innerHTML = `
       <!-- Versículo Aleatorio Diario Floral -->
@@ -80,6 +82,7 @@ const AleBible = (() => {
             <span class="character-tag" style="margin:0;">🌸 Versículo Diario • Reina Valera 1960</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn-secondary" id="bib-theme-toggle">${isLight ? '🌙 Modo Oscuro' : '☀️ Modo Claro'}</button>
+              <button class="btn-secondary" id="bib-notif-cfg">${notifLabel}</button>
               <button class="btn-secondary" id="bib-another-daily">🌷 Otro versículo</button>
               <button class="btn-primary" id="bib-go-daily">Leer capítulo</button>
             </div>
@@ -102,6 +105,60 @@ const AleBible = (() => {
 
     container.querySelector('#bib-theme-toggle').addEventListener('click', () => {
       app.toggleThemeMode();
+    });
+    container.querySelector('#bib-notif-cfg').addEventListener('click', () => {
+      const cfg = bibleState.dailyVerseNotif || { enabled: true, time: '08:00', lastSentDate: '' };
+      app.openModal(`
+        <h3 class="card-title" style="margin-bottom:8px;">🔔 Versículo Diario en Notificaciones</h3>
+        <p class="muted" style="font-size:0.86rem; margin-bottom:14px;">
+          Recibe cada día un versículo aleatorio de la Biblia Reina Valera 1960 en tu teléfono, aunque Notes Ale esté cerrada o en segundo plano.
+        </p>
+        <form id="bib-notif-form">
+          <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" id="bib-notif-enabled" ${cfg.enabled !== false ? 'checked' : ''} style="width:18px; height:18px;" />
+            <label for="bib-notif-enabled" style="font-weight:700; cursor:pointer;">Activar notificación diaria automática</label>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bib-notif-time">Hora del aviso diario</label>
+            <input type="time" id="bib-notif-time" class="input" value="${cfg.time || '08:00'}" required />
+          </div>
+          <div class="modal-actions" style="flex-wrap:wrap; justify-content:space-between;">
+            <button type="button" class="btn-outline-magic" id="bib-notif-test">🔔 Probar aviso ahora</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-secondary" id="bib-notif-cancel">Cancelar</button>
+              <button type="submit" class="btn-primary">Guardar</button>
+            </div>
+          </div>
+        </form>
+      `);
+      document.getElementById('bib-notif-cancel').onclick = app.closeModal;
+      document.getElementById('bib-notif-test').onclick = async () => {
+        await AleNotifications.requestPermission();
+        const sent = await AleNotifications.showDailyVerseNow(AleDB.todayISO(), dailyOffset);
+        if (sent) {
+          app.toast('🌸 ¡Notificación del versículo enviada!');
+        } else {
+          app.toast(`🌸 ${daily.ref}: “${daily.text.slice(0, 70)}...”`);
+        }
+      };
+      document.getElementById('bib-notif-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const enabled = document.getElementById('bib-notif-enabled').checked;
+        const time = document.getElementById('bib-notif-time').value || '08:00';
+        bibleState.dailyVerseNotif = {
+          ...(bibleState.dailyVerseNotif || {}),
+          enabled,
+          time
+        };
+        app.persist();
+        if (enabled) {
+          await AleNotifications.requestPermission();
+        }
+        await AleNotifications.syncAllSchedules(app.state);
+        app.closeModal();
+        app.toast(enabled ? `🔔 Versículo diario programado a las ${time}` : '🔕 Aviso diario desactivado');
+        render(container, app);
+      };
     });
     container.querySelector('#bib-another-daily').addEventListener('click', () => {
       dailyOffset++;

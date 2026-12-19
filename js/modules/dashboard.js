@@ -12,10 +12,10 @@ const AleDashboard = (() => {
     const diaryToday = state.diary[today];
     const dailyVerse = AleBibleData.getDailyVerse(today);
 
-    // Obtener recuerdo aleatorio del día de la galería
+    // Obtener recuerdo aleatorio del día de la galería (teléfono + guardadas)
     let photos = [];
     try {
-      photos = await AleDB.idbGetAll('photos');
+      photos = await AleGallery.getAllPhotos(app, false);
     } catch (e) {
       console.warn('No se pudieron leer fotos de caché:', e);
     }
@@ -62,19 +62,19 @@ const AleDashboard = (() => {
             <button class="btn-secondary" id="dash-open-gallery">Ir a Galería</button>
           </div>
           ${dailyMemory ? `
-            <img src="${dailyMemory.dataUrl}" alt="${app.escapeHtml(dailyMemory.title)}" class="memory-preview-img" />
+            <img src="${dailyMemory.src || dailyMemory.dataUrl}" alt="${app.escapeHtml(dailyMemory.title)}" class="memory-preview-img" />
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <strong>${app.escapeHtml(dailyMemory.title || 'Momento especial')}</strong>
-                <div class="muted">${app.escapeHtml(dailyMemory.album || 'Momentos')} • ${dailyMemory.dateTaken || 'Sin fecha'}</div>
+                <div class="muted">${app.escapeHtml(dailyMemory.bucket || dailyMemory.album || 'Momentos')} • ${dailyMemory.dateTaken || 'Sin fecha'}</div>
               </div>
               ${dailyMemory.important ? '<span class="tag-badge">⭐ Importante</span>' : ''}
             </div>
           ` : `
             <p class="muted" style="line-height:1.55; margin-bottom:14px;">
-              Aún no has vinculado fotos de tu teléfono o computadora. Agrega tus fotos favoritas para que cada día Notes Ale te sorprenda con un recuerdo especial.
+              Conecta las fotos de tu teléfono o computadora en Galería para que cada día Notes Ale te sorprenda con un recuerdo especial.
             </p>
-            <button class="btn-primary" id="dash-add-photos">Vincular mis primeras fotos</button>
+            <button class="btn-primary" id="dash-add-photos">Abrir mi Galería</button>
           `}
         </div>
 
