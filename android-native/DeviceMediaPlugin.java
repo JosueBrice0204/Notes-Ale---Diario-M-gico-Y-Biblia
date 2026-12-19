@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
@@ -11,6 +12,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.IBinder;
 import android.provider.MediaStore;
 import androidx.core.content.ContextCompat;
@@ -24,6 +26,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
@@ -504,5 +509,52 @@ public class DeviceMediaPlugin extends Plugin {
     @PluginMethod
     public void getPlaybackState(PluginCall call) {
         call.resolve(buildMusicStateObj());
+    }
+
+    @PluginMethod
+    public void saveBackupFile(PluginCall call) {
+        final String filename = call.getString("filename", "NotesAle-Respaldo.json");
+        final String content = call.getString("content", "");
+        final Context ctx = getContext();
+        if (ctx == null) {
+            call.reject("Contexto no disponible");
+            return;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                cv.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    try (OutputStream os = ctx.getContentResolver().openOutputStream(uri)) {
+                        if (os != null) {
+                            os.write(content.getBytes(StandardCharsets.UTF_8));
+                        }
+                    }
+                    JSObject res = new JSObject();
+                    res.put("saved", true);
+                    res.put("location", "Descargas/" + filename);
+                    call.resolve(res);
+                    return;
+                }
+            }
+            File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null || (!dir.exists() && !dir.mkdirs()) || !dir.canWrite()) {
+                dir = ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            }
+            if (dir != null && !dir.exists()) dir.mkdirs();
+            File out = new File(dir, filename);
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                fos.write(content.getBytes(StandardCharsets.UTF_8));
+            }
+            JSObject res = new JSObject();
+            res.put("saved", true);
+            res.put("location", out.getAbsolutePath());
+            call.resolve(res);
+        } catch (Exception e) {
+            call.reject("Error guardando respaldo: " + e.getMessage());
+        }
     }
 }
