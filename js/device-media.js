@@ -333,10 +333,22 @@ const AleDeviceMedia = (() => {
     } catch (_) {}
   }
 
+  async function saveNativeBackup(filename, content) {
+    if (!hasNativePlugin() || typeof window.Capacitor.Plugins.DeviceMedia.saveBackupFile !== 'function') {
+      return null;
+    }
+    try {
+      return await window.Capacitor.Plugins.DeviceMedia.saveBackupFile({ filename, content });
+    } catch (_) {
+      return null;
+    }
+  }
+
   return {
     isNativeCap,
     hasNativePlugin,
     hasNativeAudioService,
+    saveNativeBackup,
     formatDateInfo,
     checkPermissions,
     ensurePermission,
