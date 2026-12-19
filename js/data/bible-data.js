@@ -181,7 +181,37 @@ const AleBibleData = (() => {
     { bookId: 19, ch: 121, v: 1, ref: 'Salmos 121:1-2', text: 'Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro? Mi socorro viene de Jehová, que hizo los cielos y la tierra.' },
     { bookId: 46, ch: 13, v: 13, ref: '1 Corintios 13:13', text: 'Y ahora permanecen la fe, la esperanza y el amor, estos tres; pero el mayor de ellos es el amor.' },
     { bookId: 19, ch: 91, v: 1, ref: 'Salmos 91:1', text: 'El que habita al abrigo del Altísimo morará bajo la sombra del Omnipotente.' },
-    { bookId: 43, ch: 3, v: 16, ref: 'Juan 3:16', text: 'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.' }
+    { bookId: 43, ch: 3, v: 16, ref: 'Juan 3:16', text: 'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.' },
+    { bookId: 6, ch: 1, v: 9, ref: 'Josué 1:9', text: 'Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.' },
+    { bookId: 19, ch: 1, v: 3, ref: 'Salmos 1:3', text: 'Será como árbol plantado junto a corrientes de aguas, Que da su fruto en su tiempo, Y su hoja no cae; Y todo lo que hace, prosperará.' },
+    { bookId: 19, ch: 27, v: 1, ref: 'Salmos 27:1', text: 'Jehová es mi luz y mi salvación; ¿de quién temeré? Jehová es la fortaleza de mi vida; ¿de quién he de atemorizarme?' },
+    { bookId: 19, ch: 34, v: 8, ref: 'Salmos 34:8', text: 'Gustad, y ved que es bueno Jehová; Dichoso el hombre que confía en él.' },
+    { bookId: 19, ch: 37, v: 4, ref: 'Salmos 37:4', text: 'Deléitate asimismo en Jehová, Y él te concederá las peticiones de tu corazón.' },
+    { bookId: 19, ch: 46, v: 1, ref: 'Salmos 46:1', text: 'Dios es nuestro amparo y fortaleza, Nuestro pronto auxilio en las tribulaciones.' },
+    { bookId: 19, ch: 55, v: 22, ref: 'Salmos 55:22', text: 'Echa sobre Jehová tu carga, y él te sustentará; No dejará para siempre caído al justo.' },
+    { bookId: 19, ch: 118, v: 24, ref: 'Salmos 118:24', text: 'Este es el día que hizo Jehová; Nos gozaremos y alegraremos en él.' },
+    { bookId: 19, ch: 119, v: 105, ref: 'Salmos 119:105', text: 'Lámpara es a mis pies tu palabra, Y lumbrera a mi camino.' },
+    { bookId: 19, ch: 139, v: 14, ref: 'Salmos 139:14', text: 'Te alabaré; porque formidables, maravillosas son tus obras; Estoy maravillado, Y mi alma lo sabe muy bien.' },
+    { bookId: 20, ch: 4, v: 23, ref: 'Proverbios 4:23', text: 'Sobre toda cosa guardada, guarda tu corazón; Porque de él mana la vida.' },
+    { bookId: 20, ch: 16, v: 3, ref: 'Proverbios 16:3', text: 'Encomienda a Jehová tus obras, Y tus pensamientos serán afirmados.' },
+    { bookId: 20, ch: 31, v: 25, ref: 'Proverbios 31:25', text: 'Fuerza y honor son su vestidura; Y se ríe de lo por venir.' },
+    { bookId: 23, ch: 40, v: 31, ref: 'Isaías 40:31', text: 'pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.' },
+    { bookId: 23, ch: 43, v: 2, ref: 'Isaías 43:2', text: 'Cuando pases por las aguas, yo estaré contigo; y si por los ríos, no te anegarán. Cuando pases por el fuego, no te quemarás, ni la llama arderá en ti.' },
+    { bookId: 25, ch: 3, v: 22, ref: 'Lamentaciones 3:22-23', text: 'Por la misericordia de Jehová no hemos sido consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad.' },
+    { bookId: 33, ch: 7, v: 8, ref: 'Miqueas 7:8', text: 'Tú, enemiga mía, no te alegres de mí, porque aunque caí, me levantaré; aunque more en tinieblas, Jehová será mi luz.' },
+    { bookId: 40, ch: 6, v: 33, ref: 'Mateo 6:33', text: 'Mas buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.' },
+    { bookId: 40, ch: 11, v: 28, ref: 'Mateo 11:28', text: 'Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar.' },
+    { bookId: 43, ch: 8, v: 12, ref: 'Juan 8:12', text: 'Otra vez Jesús les habló, diciendo: Yo soy la luz del mundo; el que me sigue, no andará en tinieblas, sino que tendrá la luz de la vida.' },
+    { bookId: 45, ch: 12, v: 12, ref: 'Romanos 12:12', text: 'gozosos en la esperanza; sufridos en la tribulación; constantes en la oración;' },
+    { bookId: 45, ch: 15, v: 13, ref: 'Romanos 15:13', text: 'Y el Dios de esperanza os llene de todo gozo y paz en el creer, para que abundéis en esperanza por el poder del Espíritu Santo.' },
+    { bookId: 47, ch: 5, v: 17, ref: '2 Corintios 5:17', text: 'De modo que si alguno está en Cristo, nueva criatura es; las cosas viejas pasaron; he aquí todas son hechas nuevas.' },
+    { bookId: 49, ch: 2, v: 10, ref: 'Efesios 2:10', text: 'Porque somos hechura suya, creados en Cristo Jesús para buenas obras, las cuales Dios preparó de antemano para que anduviésemos en ellas.' },
+    { bookId: 55, ch: 1, v: 7, ref: '2 Timoteo 1:7', text: 'Porque no nos ha dado Dios espíritu de cobardía, sino de poder, de amor y de dominio propio.' },
+    { bookId: 58, ch: 11, v: 1, ref: 'Hebreos 11:1', text: 'Es, pues, la fe la certeza de lo que se espera, la convicción de lo que no se ve.' },
+    { bookId: 59, ch: 1, v: 5, ref: 'Santiago 1:5', text: 'Y si alguno de vosotros tiene falta de sabiduría, pídala a Dios, el cual da a todos abundantemente y sin reproche, y le será dada.' },
+    { bookId: 60, ch: 5, v: 7, ref: '1 Pedro 5:7', text: 'echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros.' },
+    { bookId: 62, ch: 1, v: 9, ref: '1 Juan 1:9', text: 'Si confesamos nuestros pecados, él es fiel y justo para perdonar nuestros pecados, y limpiarnos de toda maldad.' },
+    { bookId: 62, ch: 4, v: 19, ref: '1 Juan 4:19', text: 'Nosotros le amamos a él, porque él nos amó primero.' }
   ];
 
   // Concordancia temática rápida RVR1960
@@ -236,6 +266,15 @@ const AleBibleData = (() => {
     return BOOKS.find(b => b.id === Number(bookId)) || BOOKS[0];
   }
 
+  function addDaysISO(baseISO, days) {
+    const [y, m, d] = baseISO.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + days);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  }
+
   function getDailyVerse(dateISO, offset = 0) {
     let h = 0;
     for (let i = 0; i < dateISO.length; i++) {
@@ -251,6 +290,7 @@ const AleBibleData = (() => {
     CONCORDANCE,
     PALETTES,
     getBook,
+    addDaysISO,
     getDailyVerse
   };
 })();
